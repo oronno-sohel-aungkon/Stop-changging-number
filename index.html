@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odd or Even Roller</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom animation for results */
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        .animate-fadeInScale {
+            animation: fadeInScale 0.3s ease-out forwards;
+        }
+        /* Custom gradient for main button */
+        .btn-gradient {
+            background-image: linear-gradient(to right, #4F46E5, #8B5CF6);
+        }
+        .btn-gradient:hover {
+            background-image: linear-gradient(to right, #6366F1, #9373F9);
+        }
+        /* Custom gradient for dice roll button */
+        .btn-dice-gradient {
+            background-image: linear-gradient(to right, #10B981, #34D399); /* Emerald shades */
+        }
+        .btn-dice-gradient:hover {
+            background-image: linear-gradient(to right, #059669, #10B981);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-500 to-purple-700 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white p-8 rounded-2xl shadow-3xl w-full max-w-md space-y-7 transform hover:scale-105 transition-transform duration-500 ease-in-out border border-gray-100 backdrop-filter backdrop-blur-sm bg-opacity-95">
+        <h1 class="text-4xl font-extrabold text-center text-gray-800 mb-6 drop-shadow-md flex items-center justify-center gap-3">
+            Odd or Even Roller 🤔🎲
+        </h1>
+
+        <!-- Input and Check Section -->
+        <div class="flex flex-col space-y-5">
+            <label for="numberInput" class="text-lg font-medium text-gray-700 sr-only">Enter a number:</label>
+            <input
+                type="number"
+                id="numberInput"
+                placeholder="Enter a number (e.g., 7 or -3)"
+                class="p-4 border border-gray-300 rounded-xl focus:ring-4 focus:ring-indigo-300 focus:border-indigo-500 outline-none transition-all duration-300 text-lg text-center"
+            />
+            <button
+                id="checkButton"
+                class="btn-gradient text-white font-bold py-4 px-8 rounded-xl shadow-lg hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-purple-300 focus:ring-opacity-75 transition-all duration-300 transform hover:-translate-y-1 hover:scale-102 flex items-center justify-center gap-2 text-xl"
+            >
+                <i class="fas fa-question-circle"></i> Check It!
+            </button>
+            <button
+                id="rollDiceButton"
+                class="btn-dice-gradient text-white font-bold py-4 px-8 rounded-xl shadow-lg hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-emerald-300 focus:ring-opacity-75 transition-all duration-300 transform hover:-translate-y-1 hover:scale-102 flex items-center justify-center gap-2 text-xl"
+            >
+                <i class="fas fa-dice"></i> Roll Dice!
+            </button>
+            <p id="resultDisplay" class="text-center text-2xl font-extrabold mt-5 min-h-[40px] flex items-center justify-center animate-fadeInScale"></p>
+        </div>
+
+        <hr class="border-t-2 border-indigo-200 my-7 opacity-70">
+
+        <!-- Generated Odd Numbers Section -->
+        <div class="space-y-5">
+            <h2 class="text-3xl font-bold text-center text-gray-800 flex items-center justify-center gap-2">
+                <i class="fas fa-list-ol text-purple-600"></i> Generated Odds
+            </h2>
+            <p class="text-gray-600 text-center text-md">Here are the odd numbers up to 20:</p>
+            <div id="oddNumbersList" class="flex flex-wrap justify-center gap-3 p-5 bg-indigo-50 rounded-xl border border-indigo-200 min-h-[60px] max-h-48 overflow-y-auto shadow-inner">
+                <!-- Odd numbers will be displayed here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Checks if a given number is odd.
+         * An odd number is an integer that is not divisible by 2.
+         *
+         * @param {number} num - The number to check.
+         * @returns {boolean} - True if the number is odd, false otherwise.
+         */
+        function isOdd(num) {
+            // The modulo operator (%) returns the remainder of a division.
+            // If a number divided by 2 has a remainder of 1 (or -1 for negative numbers), it's odd.
+            // Using Math.abs ensures it works correctly for negative odd numbers as well.
+            return Math.abs(num % 2) === 1;
+        }
+
+        /**
+         * Generates an array of odd numbers up to a specified limit.
+         *
+         * @param {number} limit - The upper limit (inclusive) for generating odd numbers.
+         * @returns {number[]} - An array containing odd numbers up to the limit.
+         */
+        function generateOddNumbers(limit) {
+            const result = [];
+            for (let i = 1; i <= limit; i++) {
+                if (isOdd(i)) {
+                    result.push(i);
+                }
+            }
+            return result;
+        }
+
+        /**
+         * Generates a random integer within a specified range (inclusive).
+         *
+         * @param {number} min - The minimum number in the range.
+         * @param {number} max - The maximum number in the range.
+         * @returns {number} - A random integer between min and max.
+         */
+        function getRandomInt(min, max) {
+            min = Math.ceil(min);
+            max = Math.floor(max);
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // Get DOM elements
+        const numberInput = document.getElementById('numberInput');
+        const checkButton = document.getElementById('checkButton');
+        const rollDiceButton = document.getElementById('rollDiceButton'); // New button
+        const resultDisplay = document.getElementById('resultDisplay');
+        const oddNumbersList = document.getElementById('oddNumbersList');
+
+        /**
+         * Handles the click event for the 'Check if Odd' button.
+         * Reads the number from the input, checks if it's odd, and displays the result.
+         */
+        function handleCheckButtonClick() {
+            const num = parseInt(numberInput.value); // Convert input value to an integer
+
+            // Clear previous animation class
+            resultDisplay.classList.remove('animate-fadeInScale');
+            // Trigger reflow to restart animation
+            void resultDisplay.offsetWidth; // This forces a reflow
+
+            if (isNaN(num)) {
+                resultDisplay.textContent = "Please enter a valid number!";
+                resultDisplay.classList.remove('text-green-600', 'text-blue-600');
+                resultDisplay.classList.add('text-red-600', 'animate-fadeInScale');
+            } else {
+                if (isOdd(num)) {
+                    resultDisplay.textContent = `${num} is an ODD number! 🎉`;
+                    resultDisplay.classList.remove('text-red-600', 'text-blue-600');
+                    resultDisplay.classList.add('text-green-600', 'animate-fadeInScale');
+                } else {
+                    resultDisplay.textContent = `${num} is an EVEN number! �`;
+                    resultDisplay.classList.remove('text-red-600', 'text-green-600');
+                    resultDisplay.classList.add('text-blue-600', 'animate-fadeInScale');
+                }
+            }
+        }
+
+        /**
+         * Handles the click event for the 'Roll Dice' button.
+         * Generates a random number (1-6), updates the input, and checks it.
+         */
+        function handleRollDiceClick() {
+            const rolledNumber = getRandomInt(1, 6); // Simulate a standard dice roll
+            numberInput.value = rolledNumber; // Put the rolled number into the input
+            handleCheckButtonClick(); // Automatically check the rolled number
+        }
+
+        /**
+         * Displays a list of numbers in the specified container.
+         *
+         * @param {number[]} numbers - An array of numbers to display.
+         * @param {HTMLElement} container - The DOM element where numbers will be added.
+         */
+        function displayNumbersInList(numbers, container) {
+            container.innerHTML = ''; // Clear previous content
+            if (numbers.length === 0) {
+                container.textContent = 'No odd numbers to display.';
+                container.classList.add('text-gray-500');
+            } else {
+                numbers.forEach(num => {
+                    const span = document.createElement('span');
+                    span.textContent = num;
+                    span.classList.add(
+                        'bg-purple-200', 'text-purple-800', 'px-4', 'py-2', 'rounded-full',
+                        'text-md', 'font-semibold', 'shadow-sm', 'transition-all', 'duration-300',
+                        'hover:bg-purple-300', 'hover:scale-110', 'cursor-pointer'
+                    );
+                    // Optional: Add click to input functionality for generated numbers
+                    span.addEventListener('click', () => {
+                        numberInput.value = num;
+                        handleCheckButtonClick();
+                    });
+                    container.appendChild(span);
+                });
+            }
+        }
+
+        // Add event listeners
+        checkButton.addEventListener('click', handleCheckButtonClick);
+        rollDiceButton.addEventListener('click', handleRollDiceClick); // New event listener
+
+        // Optional: Trigger check on Enter key press in the input field
+        numberInput.addEventListener('keypress', (event) => {
+            if (event.key === 'Enter') {
+                handleCheckButtonClick();
+            }
+        });
+
+        // Generate and display odd numbers when the page loads
+        window.onload = function() {
+            const oddNumbersUpTo20 = generateOddNumbers(20);
+            displayNumbersInList(oddNumbersUpTo20, oddNumbersList);
+        };
+    </script>
+</body>
+</html>
+�
